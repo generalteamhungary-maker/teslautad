@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Sitemap: https://teslautad.hu/sitemap.xml
+Sitemap: https://script.google.com/macros/s/AKfycbwQNnW1ONUPZkB6spL5CF-x4Gve3JAKf_u77R5g5Vf3FLrQbZ1pRbSwfE6ZpbBBxADu/exec?action=blogSitemap
+Sitemap: https://teslautad.hu/sitemap-video.xml

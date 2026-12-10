@@ -1,0 +1,41 @@
+# régi domain → fő domain (Netlify: a "!" kényszeríti, különben a létező fájl kiszolgálódik)
+https://www.teslaberlesbudapest.hu/*  https://teslautad.hu/:splat  301!
+http://www.teslaberlesbudapest.hu/*  https://teslautad.hu/:splat  301!
+https://teslaberlesbudapest.hu/*  https://teslautad.hu/:splat  301!
+http://teslaberlesbudapest.hu/*  https://teslautad.hu/:splat  301!
+https://www.teslautad.hu/*  https://teslautad.hu/:splat  301!
+http://www.teslautad.hu/*  https://teslautad.hu/:splat  301!
+
+# régi (Webnode) URL-ek → új oldal, 301
+/hu/  /  301
+/hu  /  301
+/hu/teslaberles/  /tesla-berles/  301
+/hu/autoink/  /autoink/  301
+/hu/pricelist/  /arlista/  301
+/hu/photo-gallery/  /galeria/  301
+/hu/services/  /szolgaltatasok/  301
+/hu/about-us/  /rolunk/  301
+/hu/contact/  /kapcsolat/  301
+/hu/blog/  /blog/  301
+/hu/aszf/  /aszf/  301
+/hu/adatkezeles/  /adatkezeles/  301
+/hu/lemondasi-es-visszateritesi-tajekoztato/  /lemondas-es-visszaterites/  301
+/hu/fizetesi-tajekoztato/  /fizetesi-tajekoztato/  301
+/hu/tesla-s-75d-budapest-berles/  /autoink/tesla-s-75d-budapest-berles/  301
+/hu/uj-kezdooldal-teszt/  /  301
+/hu/online-store/  /autoink/  301
+/online-store/  /autoink/  301
+/terms-and-conditions/  /aszf/  301
+/privacy-policy/  /adatkezeles/  301
+/kapcsolat  /kapcsolat/  301
+/felhasznalasi-feltetelek/  /aszf/  301
+/adatvedelmi-szabalyzat/  /adatkezeles/  301
+/hu/autoink/tesla-model-s-85-berles/  /autoink/tesla-model-s-85-berles/  301
+/hu/autoink/tesla-model-s-p85-p90-berles/  /autoink/tesla-model-s-p85-p90-berles/  301
+/hu/autoink/teslamodels75dberles-ar/  /autoink/teslamodels75dberles-ar/  301
+/hu/autoink/tesla-model-x-100d-berles/  /autoink/tesla-model-x-100d-berles/  301
+/hu/autoink/*  /autoink/:splat  301
+/hu/*  /:splat  301
+
+# dinamikus blogbejegyzések (ha nincs statikus oldal)
+/l/*  /l/_cikk/index.html  200

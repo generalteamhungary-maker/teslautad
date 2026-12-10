@@ -1,0 +1,22 @@
+name: Blogcikk-oldalak frissítése
+on:
+  schedule:
+    - cron: '15 4 * * *'   # naponta 5:15 (téli idő)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: site-commit
+jobs:
+  blog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Blogoldalak generálása
+        run: python3 .github/scripts/blog_pages.py
+      - name: Commit, ha változott
+        run: |
+          git config user.name "teslautad-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add l/
+          git diff --cached --quiet || git commit -m "Blogcikk-oldalak frissítése" && git push
