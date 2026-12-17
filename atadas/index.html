@@ -631,7 +631,7 @@ html,body{overflow-x:clip}
         <div id="hoScAuto" hidden style="font-size:14px;color:#333;margin:6px 0"></div>
         <div id="hoScAmt" class="ho-fields" hidden style="margin-top:6px">
           <label class="f">Supercharger-töltés összesen (kWh)<input type="number" inputmode="decimal" id="hoScKwh" min="0" step="0.1"></label>
-          <label class="f">Becsült díj (Ft)<input type="number" inputmode="numeric" id="hoScCost" min="0" step="1"></label>
+          <label class="f">Díj a Tesla-számla szerint (Ft, ha ismert)<input type="number" inputmode="numeric" id="hoScCost" min="0" step="1"></label>
         </div>
       </div>
       <label class="ho-check"><input type="checkbox" id="hoAccept"><span id="hoAcceptTxt"></span></label>
@@ -804,8 +804,8 @@ html,body{overflow-x:clip}
         if (sc && !sc.error) {
           var rad = function(v){ var r = document.querySelector('input[name="hoSc"][value="' + v + '"]'); if (r) r.checked = true; };
           if (sc.count) {
-            rad("igen"); $("hoScKwh").value = sc.kwh || ""; $("hoScCost").value = sc.cost || "";
-            $("hoScAuto").innerHTML = "🔌 Az autó adatai szerint az átadás óta <b>" + sc.count + " Supercharger-töltés</b> volt: <b>" + sc.kwh + " kWh</b>, becsült díj <b>" + Number(sc.cost).toLocaleString("hu-HU") + " Ft</b> (" + sc.list.filter(function(x){ return x.kind === "Supercharger"; }).map(function(x){ return x.start + " " + x.kwh + " kWh"; }).join("; ") + "). A pontos összeget a Tesla számlája adja. Ha eltér, módosítsa.";
+            rad("igen"); $("hoScKwh").value = sc.kwh || "";
+            $("hoScAuto").innerHTML = "🔌 Az autó adatai szerint az átadás óta <b>" + sc.count + " Supercharger-töltés</b> volt, összesen <b>" + sc.kwh + " kWh</b> (" + sc.list.filter(function(x){ return x.kind === "Supercharger"; }).map(function(x){ return x.start + " " + x.kwh + " kWh"; }).join("; ") + "). A díj a Tesla számlája alapján kerül elszámolásra. Ha eltér, módosítsa.";
           } else {
             rad("nem");
             $("hoScAuto").textContent = "Az autó adatai szerint az átadás óta nem volt Supercharger-töltés. Ha mégis volt, jelölje az Igent.";
