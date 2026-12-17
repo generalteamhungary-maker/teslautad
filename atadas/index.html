@@ -628,6 +628,11 @@ html,body{overflow-x:clip}
         <div style="font-size:14px;color:#555;margin:2px 0 6px">Ennél az autónál a Supercharger-töltés díja a bérlőt terheli: a Tesla számláját a kaucióból rendezzük.</div>
         <label class="ho-check" style="margin:2px 0"><input type="radio" name="hoSc" value="igen"><span>Igen, töltöttem Superchargeren</span></label>
         <label class="ho-check" style="margin:2px 0"><input type="radio" name="hoSc" value="nem"><span>Nem töltöttem Superchargeren</span></label>
+        <div id="hoScAuto" hidden style="font-size:14px;color:#333;margin:6px 0"></div>
+        <div id="hoScAmt" class="ho-fields" hidden style="margin-top:6px">
+          <label class="f">Supercharger-töltés összesen (kWh)<input type="number" inputmode="decimal" id="hoScKwh" min="0" step="0.1"></label>
+          <label class="f">Becsült díj (Ft)<input type="number" inputmode="numeric" id="hoScCost" min="0" step="1"></label>
+        </div>
       </div>
       <label class="ho-check"><input type="checkbox" id="hoAccept"><span id="hoAcceptTxt"></span></label>
       <label class="ho-check"><input type="checkbox" id="hoGeo"><span>A helyszín igazolására megosztom a helyadatot (ajánlott).</span></label>
@@ -793,7 +798,24 @@ html,body{overflow-x:clip}
           ? "Elfogadom, hogy a jegyzőkönyv és a fotók az autó visszaadáskori állapotát rögzítik."
           : "Az autót megtekintettem, és rendeltetésszerű használatra alkalmas, a jegyzőkönyvben és a fotókon rögzített állapotban veszem át. Az átvételkor látható, de itt nem jelzett hiányosságra később nem hivatkozhatok (kivéve, ami átvételkor nem volt felismerhető).")
         + (j.role === "b" ? "" : " Tudomásul veszem, hogy online " + (ret ? "visszaadásnál" : "átvételnél") + " az én felelősségem, hogy a fotók jól láthatóan és teljes körűen dokumentálják az autó állapotát, és hogy a Bérbeadó a fotók alapján később is jelezheti a bérlés alatt keletkezett kárt.");
-      if (ret && j.paidSc) show("hoScWrap", true);
+      if (ret && j.paidSc) {
+        show("hoScWrap", true);
+        var sc = j.sc;
+        if (sc && !sc.error) {
+          var rad = function(v){ var r = document.querySelector('input[name="hoSc"][value="' + v + '"]'); if (r) r.checked = true; };
+          if (sc.count) {
+            rad("igen"); $("hoScKwh").value = sc.kwh || ""; $("hoScCost").value = sc.cost || "";
+            $("hoScAuto").innerHTML = "🔌 Az autó adatai szerint az átadás óta <b>" + sc.count + " Supercharger-töltés</b> volt: <b>" + sc.kwh + " kWh</b>, becsült díj <b>" + Number(sc.cost).toLocaleString("hu-HU") + " Ft</b> (" + sc.list.filter(function(x){ return x.kind === "Supercharger"; }).map(function(x){ return x.start + " " + x.kwh + " kWh"; }).join("; ") + "). A pontos összeget a Tesla számlája adja. Ha eltér, módosítsa.";
+          } else {
+            rad("nem");
+            $("hoScAuto").textContent = "Az autó adatai szerint az átadás óta nem volt Supercharger-töltés. Ha mégis volt, jelölje az Igent.";
+          }
+          show("hoScAuto", true);
+        }
+        var scUpd = function(){ var r = document.querySelector('input[name="hoSc"]:checked'); show("hoScAmt", !!(r && r.value === "igen")); };
+        Array.prototype.forEach.call(document.querySelectorAll('input[name="hoSc"]'), function(r){ r.addEventListener("change", scUpd); });
+        scUpd();
+      }
       if (phase === "atadas" && ((j.renter && j.renter.length) || (j.docs && j.docs.length))) {
         show("hoIdCard", true);
         if (j.renter && j.renter.length) {
@@ -1073,7 +1095,7 @@ html,body{overflow-x:clip}
           extras: extras.filter(function(x){ return x.state === "ok"; }).map(function(x){ return {full:x.full, thumb:x.thumb, note:x.note}; }),
           when: J.askTime ? $("hoWhen").value : "", km:$("hoKm").value, charge:chv, range:$("hoRange").value, place:$("hoPlaceIn").value.trim(),
           cleanOut:$("hoCleanOut").value, cleanIn:$("hoCleanIn").value, accessories:acc, damages:$("hoDamages").value.trim(),
-          renterName:$("hoTyped").value.trim(), teleReq: teleReq, signature:sigPng(), accept:true, scCharged: scR ? scR.value : "", cash: cashP, refund: refP, docs: docsP, idChecked: J.role === "b" && $("hoIdOk").checked, agreement: J.role === "b" ? $("hoAgr").value.trim() : "",
+          renterName:$("hoTyped").value.trim(), teleReq: teleReq, signature:sigPng(), accept:true, scCharged: scR ? scR.value : "", scKwh: $("hoScKwh").value, scCost: $("hoScCost").value, cash: cashP, refund: refP, docs: docsP, idChecked: J.role === "b" && $("hoIdOk").checked, agreement: J.role === "b" ? $("hoAgr").value.trim() : "",
           client:{ip:st.ip, ua:navigator.userAgent, time:new Date().toString(), geo:st.geo, geoNote:st.geoNote}})
       .then(function(j){
         clearInterval(piv); b.textContent = "Jegyzőkönyv lezárása";
