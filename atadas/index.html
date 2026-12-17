@@ -567,6 +567,7 @@ html,body{overflow-x:clip}
     <div class="ho-card">
       <h2><span class="n">2</span>Adatok</h2>
       <p class="ho-lead">A kijelzőről olvassa le (a 18–19. fotón is látszik).</p>
+      <p class="ho-lead" id="hoTele" hidden style="background:#eef6fa;border-radius:8px;padding:8px 10px"></p>
       <div class="ho-fields">
         <label class="f">Km-óra állása (km)<input type="number" inputmode="numeric" id="hoKm" min="0" step="1" placeholder="pl. 154 320"></label>
         <label class="f">Töltöttség (%)<input type="number" inputmode="numeric" id="hoCharge" min="0" max="100" step="1" placeholder="pl. 80"></label>
@@ -697,6 +698,31 @@ html,body{overflow-x:clip}
 
   var galUrl = location.pathname + "?id=" + encodeURIComponent(id) + "&k=" + encodeURIComponent(k) + (m ? "&m=b" : "") + "&v=1";
   $("hoDoneGal").href = galUrl;
+  /* v68: km-óra és töltöttség az autóból (Home Assistant), felülírható */
+  var teleReq = "";
+  function teleStart(){
+    var base = URL_ + "?action=hoTele&id=" + encodeURIComponent(id) + "&k=" + encodeURIComponent(k) + (m ? "&m=b" : ""), box = $("hoTele"), t0 = Date.now();
+    box.textContent = "Km-óra és töltöttség lekérése az autóból… (kb. 30–60 mp, addig nyugodtan fotózhat)"; show("hoTele", true);
+    fetch(base).then(function(r){ return r.json(); }).then(function(j){
+      if (!j.ok || !j.req) { show("hoTele", false); return; }
+      teleReq = j.req;
+      var poll = function(){
+        fetch(base + "&req=" + encodeURIComponent(j.req)).then(function(r){ return r.json(); }).then(function(x){
+          if (x.ok && x.ready && x.data) {
+            var d = x.data, got = [];
+            if (d.km != null && !$("hoKm").value) { $("hoKm").value = d.km; got.push("km-óra " + d.km + " km"); try { $("hoKm").dispatchEvent(new Event("input")); } catch (e) {} }
+            if (d.battery != null && $("hoCharge").value === "") { $("hoCharge").value = d.battery; got.push("töltöttség " + d.battery + "%"); }
+            var upd = ""; try { if (d.updated) upd = new Date(d.updated).toLocaleString("hu-HU", {month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit"}); } catch (e) {}
+            if (got.length) box.innerHTML = "✅ Az autóból kitöltve: <b>" + got.join(", ") + "</b>" + (upd ? " (az autó adata: " + upd + ")" : "") + ". Kérjük, vesse össze a kijelzővel, és ha eltér, írja át.";
+            else show("hoTele", false);
+            return;
+          }
+          if (Date.now() - t0 < 75000) setTimeout(poll, 5000); else show("hoTele", false);
+        }).catch(function(){ if (Date.now() - t0 < 75000) setTimeout(poll, 5000); else show("hoTele", false); });
+      };
+      setTimeout(poll, 15000);
+    }).catch(function(){ show("hoTele", false); });
+  }
   function loadGallery(){
     show("hoLoading", true); $("hoLoading").innerHTML = "<p>Fotók betöltése…</p>";
     fetch(URL_ + "?action=hoGallery&id=" + encodeURIComponent(id) + "&k=" + encodeURIComponent(k) + (m ? "&m=b" : "")).then(function(r){ return r.json(); })
@@ -756,6 +782,7 @@ html,body{overflow-x:clip}
       if (j.early) { $("hoEarly").textContent = j.early; show("hoEarly", true); show("hoSubmit", false); }
       if (ret && j.done.atadas) { $("hoPrev").innerHTML = "<b>Átadáskor</b> (" + j.done.atadas.at + "): km-óra <b>" + j.done.atadas.km + " km</b>, töltöttség <b>" + j.done.atadas.charge + "%</b>. Minden lépésnél látja az átadáskori fotót is – próbálja ugyanonnan fotózni. <a href=\"" + galUrl + "\">Átadáskori fotók megtekintése</a>"; show("hoPrev", true); }
       $("hoTyped").value = j.signer || j.name || "";
+      if (!j.early) teleStart();
       if (j.askTime) {
         var nw = new Date(); nw.setMinutes(nw.getMinutes() - nw.getTimezoneOffset());
         $("hoWhen").value = nw.toISOString().slice(0, 16);
@@ -1046,7 +1073,7 @@ html,body{overflow-x:clip}
           extras: extras.filter(function(x){ return x.state === "ok"; }).map(function(x){ return {full:x.full, thumb:x.thumb, note:x.note}; }),
           when: J.askTime ? $("hoWhen").value : "", km:$("hoKm").value, charge:chv, range:$("hoRange").value, place:$("hoPlaceIn").value.trim(),
           cleanOut:$("hoCleanOut").value, cleanIn:$("hoCleanIn").value, accessories:acc, damages:$("hoDamages").value.trim(),
-          renterName:$("hoTyped").value.trim(), signature:sigPng(), accept:true, scCharged: scR ? scR.value : "", cash: cashP, refund: refP, docs: docsP, idChecked: J.role === "b" && $("hoIdOk").checked, agreement: J.role === "b" ? $("hoAgr").value.trim() : "",
+          renterName:$("hoTyped").value.trim(), teleReq: teleReq, signature:sigPng(), accept:true, scCharged: scR ? scR.value : "", cash: cashP, refund: refP, docs: docsP, idChecked: J.role === "b" && $("hoIdOk").checked, agreement: J.role === "b" ? $("hoAgr").value.trim() : "",
           client:{ip:st.ip, ua:navigator.userAgent, time:new Date().toString(), geo:st.geo, geoNote:st.geoNote}})
       .then(function(j){
         clearInterval(piv); b.textContent = "Jegyzőkönyv lezárása";
