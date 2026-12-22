@@ -115,7 +115,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)
     return b.join("");
   }
   function card(x){
-    var s = d(x.start), e = d(x.end), now = new Date(), live = s <= now && now < e && !closed(x);
+    var s = d(x.start), e = d(x.end), now = new Date(), live = s <= now && now < e && !closed(x) && hoState(x) !== "vissza";
     var ph = phone(x.phone), st = hoState(x), next = st === "atadva" ? "visszavétel" : "átadás";
     var msg = "Kedves " + (x.name||"").split(" ").slice(-1)[0] + "! Az online " + next + "i jegyzőkönyv linkje (" + x.id + "): " + (x.links ? x.links.r : "");
     var h = '<div class="card' + (live ? " now" : "") + (open[x.id] ? " open" : "") + '" data-id="' + esc(x.id) + '">' +
@@ -181,7 +181,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)
       return [x.name, x.id, x.car, x.phone, x.email, x.company].join(" ").toLowerCase().indexOf(q) >= 0;
     });
     var live = [], up = [], past = [];
-    v.forEach(function(x){ var s = d(x.start), e = d(x.end); (e <= now ? past : (s <= now ? live : up)).push(x); });
+    v.forEach(function(x){ var s = d(x.start), e = d(x.end); (e <= now || (s <= now && hoState(x) === "vissza") ? past : (s <= now ? live : up)).push(x); });   // visszavett bérlés a lezártak közé, a tervezett vég előtt is
     past.reverse();
     var h = "";
     if (live.length) h += "<h2>Most fut (" + live.length + ")</h2>" + live.map(card).join("");
