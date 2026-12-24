@@ -619,10 +619,13 @@ html,body{overflow-x:clip}
 
     <div class="ho-card">
       <h2><span class="n">3</span>Aláírás</h2>
+      <label class="ho-check" id="hoAbsWrap" hidden><input type="checkbox" id="hoAbsent"><span><b>A bérlő nincs jelen</b> – az autót itt hagyta, egyedül veszem vissza (bérlői aláírás nélkül; a bérlő e-mailben megkapja a jegyzőkönyvet).</span></label>
+      <div id="hoSigBox">
       <p class="ho-lead" id="hoSigLead">A bérlő írja be a nevét, és írja alá ujjal a mezőben.</p>
       <input type="text" id="hoTyped" autocomplete="name" aria-label="A bérlő neve" style="width:100%;box-sizing:border-box;margin-bottom:10px">
       <div class="ho-pad"><canvas id="hoCanvas"></canvas><div class="ln"></div><div class="hint" id="hoHint">A bérlő aláírása</div></div>
       <div style="margin-top:8px"><button class="btn btn-l" id="hoClear" type="button">Aláírás törlése</button></div>
+      </div>
       <div id="hoScWrap" hidden style="border:1px solid #f0d6d6;background:#fff8f8;border-radius:10px;padding:10px 12px;margin:12px 0">
         <b>Töltött Superchargeren a bérlés alatt?</b>
         <div style="font-size:14px;color:#555;margin:2px 0 6px">Ennél az autónál a Supercharger-töltés díja a bérlőt terheli: a Tesla számláját a kaucióból rendezzük.</div>
@@ -787,6 +790,7 @@ html,body{overflow-x:clip}
       if (j.early) { $("hoEarly").textContent = j.early; show("hoEarly", true); show("hoSubmit", false); }
       if (ret && j.done.atadas) { $("hoPrev").innerHTML = "<b>Átadáskor</b> (" + j.done.atadas.at + "): km-óra <b>" + j.done.atadas.km + " km</b>, töltöttség <b>" + j.done.atadas.charge + "%</b>. Minden lépésnél látja az átadáskori fotót is – próbálja ugyanonnan fotózni. <a href=\"" + galUrl + "\">Átadáskori fotók megtekintése</a>"; show("hoPrev", true); }
       $("hoTyped").value = j.signer || j.name || "";
+      if (j.role === "b" && ret) show("hoAbsWrap", true);   // egyoldalú visszavétel: a bérlő nincs jelen
       if (!j.early) teleStart();
       if (j.askTime) {
         var nw = new Date(); nw.setMinutes(nw.getMinutes() - nw.getTimezoneOffset());
@@ -1051,6 +1055,19 @@ html,body{overflow-x:clip}
       {enableHighAccuracy:true, timeout:12000, maximumAge:60000});
   });
 
+  function absent(){ return J && J.role === "b" && phase === "visszavetel" && $("hoAbsent").checked; }
+  $("hoAbsent").addEventListener("change", function(){
+    show("hoSigBox", !this.checked);
+    if (!J.askTime) {   // egyoldalú visszavételnél megadható, mikor hagyta itt a bérlő az autót
+      if (this.checked && !$("hoWhen").value) { var nw = new Date(); nw.setMinutes(nw.getMinutes() - nw.getTimezoneOffset()); $("hoWhen").value = nw.toISOString().slice(0, 16); }
+      $("hoWhenLbl").textContent = "Mikor hagyta itt a bérlő az autót?";
+      show("hoWhenWrap", this.checked);
+    }
+    $("hoAcceptTxt").textContent = this.checked
+      ? "Rögzítem, hogy a jegyzőkönyv és a fotók az autó visszavételkori állapotát mutatják. A bérlő nem volt jelen; a jegyzőkönyvet e-mailben megkapja, és 2 napon belül írásban észrevételt tehet."
+      : "Elfogadom, hogy a jegyzőkönyv és a fotók az autó visszaadáskori állapotát rögzítik.";
+    $("hoAccept").checked = false;
+  });
   $("hoSubmit").addEventListener("click", function(){
     var miss = J.slots.filter(function(s){ return s.req && !(ph[s.key] && ph[s.key].state === "ok"); });
     var busy = J.slots.some(function(s){ return ph[s.key] && ph[s.key].state === "up"; }) || extras.some(function(x){ return x.state === "up"; });
@@ -1059,8 +1076,8 @@ html,body{overflow-x:clip}
     if (!(Number($("hoKm").value) > 0)) { msg("hoSubmitMsg", "Adja meg a km-óra állását.", "err"); $("hoKm").focus(); return; }
     var chv = $("hoCharge").value; if (chv === "" || Number(chv) < 0 || Number(chv) > 100) { msg("hoSubmitMsg", "Adja meg a töltöttséget (0–100%).", "err"); $("hoCharge").focus(); return; }
     if (J.askTime && !$("hoWhen").value) { msg("hoSubmitMsg", "Adja meg az időpontot.", "err"); $("hoWhen").focus(); return; }
-    if ($("hoTyped").value.trim().length < 3) { msg("hoSubmitMsg", "Írja be a bérlő nevét.", "err"); return; }
-    if (!st.drawn) { msg("hoSubmitMsg", "Kérjük, a bérlő írja alá a mezőben.", "err"); return; }
+    if (!absent() && $("hoTyped").value.trim().length < 3) { msg("hoSubmitMsg", "Írja be a bérlő nevét.", "err"); return; }
+    if (!absent() && !st.drawn) { msg("hoSubmitMsg", "Kérjük, a bérlő írja alá a mezőben.", "err"); return; }
     var scR = document.querySelector('input[name="hoSc"]:checked');
     if (phase === "visszavetel" && J.paidSc && !scR) { msg("hoSubmitMsg", "Kérjük, jelölje, töltött-e Superchargeren a bérlés alatt.", "err"); $("hoScWrap").scrollIntoView({behavior:"smooth", block:"center"}); return; }
     if (!$("hoAccept").checked) { msg("hoSubmitMsg", "Kérjük, jelölje be az elfogadó nyilatkozatot.", "err"); return; }
@@ -1093,9 +1110,9 @@ html,body{overflow-x:clip}
     b.textContent = "Feldolgozás…";
     post({action:"hoSubmit", id:id, k:k, m:m, phase:phase, photos:photos,
           extras: extras.filter(function(x){ return x.state === "ok"; }).map(function(x){ return {full:x.full, thumb:x.thumb, note:x.note}; }),
-          when: J.askTime ? $("hoWhen").value : "", km:$("hoKm").value, charge:chv, range:$("hoRange").value, place:$("hoPlaceIn").value.trim(),
+          when: (J.askTime || absent()) ? $("hoWhen").value : "", km:$("hoKm").value, charge:chv, range:$("hoRange").value, place:$("hoPlaceIn").value.trim(),
           cleanOut:$("hoCleanOut").value, cleanIn:$("hoCleanIn").value, accessories:acc, damages:$("hoDamages").value.trim(),
-          renterName:$("hoTyped").value.trim(), teleReq: teleReq, signature:sigPng(), accept:true, scCharged: scR ? scR.value : "", scKwh: $("hoScKwh").value, scCost: $("hoScCost").value, cash: cashP, refund: refP, docs: docsP, idChecked: J.role === "b" && $("hoIdOk").checked, agreement: J.role === "b" ? $("hoAgr").value.trim() : "",
+          renterName:$("hoTyped").value.trim(), teleReq: teleReq, renterAbsent: absent(), signature: absent() ? "" : sigPng(), accept:true, scCharged: scR ? scR.value : "", scKwh: $("hoScKwh").value, scCost: $("hoScCost").value, cash: cashP, refund: refP, docs: docsP, idChecked: J.role === "b" && $("hoIdOk").checked, agreement: J.role === "b" ? $("hoAgr").value.trim() : "",
           client:{ip:st.ip, ua:navigator.userAgent, time:new Date().toString(), geo:st.geo, geoNote:st.geoNote}})
       .then(function(j){
         clearInterval(piv); b.textContent = "Jegyzőkönyv lezárása";
