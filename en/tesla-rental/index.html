@@ -423,22 +423,26 @@ html,body{overflow-x:clip}
 </div></header><script>(function(){var q=location.search;if(!q)return;[].forEach.call(document.querySelectorAll(".lng a[data-q]"),function(a){a.href=a.getAttribute("href")+q})})();</script>
 
 <div class="tbs" id="tbs">
-<header class="ph"><div class="in"><div class="crumbs"><a href="/en/">Home</a> › Tesla rental</div><div class="eyebrow">Electric car rental · Budapest and all of Hungary</div><h1>Tesla rental – booking</h1><p class="sub">Choose your car and dates and see the price instantly. The booking becomes final with the first payment; you accept the contract when you book.</p></div></header>
-<section id="booking"><div class="wrap"><div class="sec-h"><h2>Book: choose your car and dates</h2><p>You see the price instantly, and nothing is final until you send your request.</p></div>
+<style>.tbs .ph.ph-b{padding:40px 20px 30px}.tbs .ph-b+section{padding:28px 0 60px}.tbs .ph-b+section .sec-h{margin-bottom:18px}@media(max-width:700px){.tbs .ph.ph-b{padding:18px 16px}.tbs .ph-b .eyebrow{display:none}.tbs .ph-b+section{padding:14px 0 40px}.tbs .ph-b+section .sec-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}</style><header class="ph ph-b"><div class="in"><div class="crumbs"><a href="/en/">Home</a> › Tesla rental</div><div class="eyebrow">Electric car rental · Budapest and all of Hungary</div><h1>Tesla rental – booking</h1><p class="sub">Choose your dates and see the available cars with prices. The booking becomes final with the first payment; you accept the contract when you book.</p></div></header>
+<section id="booking"><div class="wrap"><div class="sec-h"><h2>Book: dates first, then the available cars</h2><p>You see the price instantly, and nothing is final until you send your request.</p></div>
 <meta charset="utf-8">
+<style>
+/* ---- dátum az első lépés: szabad autók listája ---- */
+.tbb-when{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:var(--tbb-bg);font-size:15px;line-height:1.45;color:var(--tbb-ink)}
+.tbb-when div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px}
+.tbb-when p{margin:4px 0 0}.tbb-when p.ok{color:#17692f;font-weight:600}.tbb-when p.no{color:#8a4b00}
+.tbb-when .tbb-link-btn{font-size:14px;min-height:28px}
+.tbs .tbb-row-dt+.tbb-row-dt{margin-top:10px}
+.tbs .tbb[data-cur="1"] .tbb-nbtn.back{display:none}
+.tbb-car-from b{font-size:15px;color:var(--tbb-ink)}
+.tbb-car.is-busy img{filter:grayscale(1);opacity:.55}.tbb-car.is-busy .tbb-car-name{color:var(--tbb-muted)}
+.tbs .tbb-field input,.tbs .tbb-field select{color:var(--tbb-ink)}
+</style>
 <div class="tbb" id="tbb">
 
   <h2 class="tbb-title">Tesla rental calculator</h2>
 
-  <h3 class="tbb-h" id="tbbCarsH">1. Choose a model</h3>
-  <div class="tbb-picked" id="tbbPicked" hidden></div>
-  <div class="tbb-cars" id="tbbCars" role="radiogroup" aria-label="Model"></div>
-  <div class="tbb-carbar">
-    <button type="button" class="tbb-link-btn" id="tbbCancelPick" hidden>← Cancel, keep the original car</button>
-    <button type="button" class="tbb-link-btn" id="tbbSwapOpen" hidden>⇄ I'd like to switch cars during the rental</button>
-  </div>
-
-  <h3 class="tbb-h">2. Rental period</h3>
+  <h3 class="tbb-h">1. When do you need the car?</h3>
   <div class="tbb-row tbb-row-dt">
     <label class="tbb-field">Pick-up date
       <input type="date" id="tbbStart">
@@ -447,7 +451,6 @@ html,body{overflow-x:clip}
       <input type="time" id="tbbStartTime" value="10:00" step="300">
     </label>
   </div>
-  <p class="tbb-note" id="tbbHoursNote" style="margin:-4px 0 10px">Customer service: Mon–Fri 9–17, Sat–Sun 10–18. For bookings made outside these hours, pick-up is possible from 1 hour after we open.</p>
   <div class="tbb-row tbb-row-dt">
     <label class="tbb-field">Return date
       <input type="date" id="tbbEnd">
@@ -456,6 +459,17 @@ html,body{overflow-x:clip}
       <input type="time" id="tbbEndTime" value="10:00" step="300">
     </label>
   </div>
+  <p class="tbb-note" id="tbbHoursNote" style="margin:6px 0 0">Customer service: Mon–Fri 9–17, Sat–Sun 10–18. For bookings made outside these hours, pick-up is possible from 1 hour after we open.</p>
+
+  <h3 class="tbb-h" id="tbbCarsH">2. Choose your car</h3>
+  <div class="tbb-when" id="tbbWhen" aria-live="polite" hidden></div>
+  <div class="tbb-picked" id="tbbPicked" hidden></div>
+  <div class="tbb-cars" id="tbbCars" role="radiogroup" aria-label="Model"></div>
+  <div class="tbb-carbar">
+    <button type="button" class="tbb-link-btn" id="tbbCancelPick" hidden>← Cancel, keep the original car</button>
+    <button type="button" class="tbb-link-btn" id="tbbSwapOpen" hidden>⇄ I'd like to switch cars during the rental</button>
+  </div>
+
   <div class="tbb-swap" id="tbbSwap" hidden>
     <div class="tbb-swap-head"><b>⇄ Switching cars during the rental</b>
       <button type="button" class="tbb-link-btn" id="tbbSwapClose">Cancel, I'll rent one car</button></div>
@@ -478,17 +492,6 @@ html,body{overflow-x:clip}
     <p class="tbb-note" id="tbbSwapHint" style="margin:0"></p>
   </div>
   <div class="tbb-avail" id="tbbAvail" aria-live="polite" hidden></div>
-
-  <details class="tbb-more" id="tbbKmMore">
-    <summary><span class="tbb-more-t">Mileage</span> <span class="tbb-more-s" id="tbbKmSum">Included: 1 day 250 · 3 days 500 · 1 week 1000 · 1 month 3000 km. <u>Driving more?</u></span></summary>
-    <label class="tbb-field">Total planned km
-      <input type="number" id="tbbKm" min="0" step="10" inputmode="numeric" placeholder="e.g. 400">
-    </label>
-    <label class="tbb-field" id="tbbKmPackWrap"><span id="tbbKmPackL">Extra mileage package (cheaper than excess km)</span>
-      <select id="tbbKmPack"><option value="0">No package</option><option value="100">+100 km</option><option value="200">+200 km</option><option value="500">+500 km</option><option value="1000">+1000 km</option></select>
-      <small class="tbb-hint" id="tbbKmAutoHint"></small>
-    </label>
-  </details>
 
   <h3 class="tbb-h">4. Pick-up / delivery</h3>
   <div class="tbb-place"><span class="tbb-place-ic">📍</span><div><b>Tesla Supercharger, Törökbálint</b><br><small>Auchan car park, Torbágy u. 1., 2045 Törökbálint · <a href="https://www.google.com/maps/search/?api=1&query=Tesla%20Supercharger%20T%C3%B6r%C3%B6kb%C3%A1lint%20Auchan" target="_blank" rel="noopener">directions</a> · free</small></div></div>
@@ -532,6 +535,17 @@ html,body{overflow-x:clip}
       </div>
     </div>
   </div>
+
+  <details class="tbb-more" id="tbbKmMore">
+    <summary><span class="tbb-more-t">Mileage</span> <span class="tbb-more-s" id="tbbKmSum">Included: 1 day 250 · 3 days 500 · 1 week 1000 · 1 month 3000 km. <u>Driving more?</u></span></summary>
+    <label class="tbb-field">Total planned km
+      <input type="number" id="tbbKm" min="0" step="10" inputmode="numeric" placeholder="e.g. 400">
+    </label>
+    <label class="tbb-field" id="tbbKmPackWrap"><span id="tbbKmPackL">Extra mileage package (cheaper than excess km)</span>
+      <select id="tbbKmPack"><option value="0">No package</option><option value="100">+100 km</option><option value="200">+200 km</option><option value="500">+500 km</option><option value="1000">+1000 km</option></select>
+      <small class="tbb-hint" id="tbbKmAutoHint"></small>
+    </label>
+  </details>
 
   <h3 class="tbb-h">5. Who is renting?</h3>
   <div class="tbb-seg" role="radiogroup" aria-label="Renter type">
@@ -1072,6 +1086,7 @@ body.tbb-in .sticky{display:none!important}
   if (!preCode) for (var pk in PATH_CAR) if (location.pathname.indexOf(pk) >= 0) { preCode = PATH_CAR[pk]; break; }
   var preCar = CARS.filter(function(c){ return c.code === preCode; })[0];
   var selected = preCar || CARS[0];
+  var picked = !!preCar;   // dátum az első lépés: amíg a vendég nem választ autót, egyik sincs kijelölve
   var last = null;
   var sending = false;
 
@@ -1083,7 +1098,7 @@ body.tbb-in .sticky{display:none!important}
     el.className = "tbb-car";
     el.setAttribute("role","radio");
     el.setAttribute("tabindex","0");
-    el.setAttribute("aria-checked", car === selected ? "true" : "false");
+    el.setAttribute("aria-checked", picked && car === selected ? "true" : "false");
     el.dataset.model = car.code;
     el.innerHTML =
       '<div class="tbb-pop" role="tooltip"><b>'+car.name+'</b><ul>'+
@@ -1154,7 +1169,7 @@ body.tbb-in .sticky{display:none!important}
   // Az autócsere csak akkor ajánlott fel, ha a választott autó nem szabad a teljes időszakra (lásd renderAvail)
 
   function select(car){
-    selected = car;
+    selected = car; picked = true;
     grid.querySelectorAll(".tbb-car").forEach(function(c){
       c.setAttribute("aria-checked", c.dataset.model === car.code ? "true" : "false");
     });
@@ -1887,8 +1902,9 @@ body.tbb-in .sticky{display:none!important}
       (capped ? "<p class='tbb-note'>For this period we have applied the cheaper rate of a longer rental.</p>" : "")+
       (monthlyMode ? "<p class='tbb-note'>The total for the whole period is for information only – you pay the rental fee monthly.</p>" : "")+
       (company ? "<p class='tbb-note'>Company price: items are net prices; the total includes 27% VAT.</p>" : "");
+    if (!picked) $("tbbResult").innerHTML = "<p class='tbb-muted'>"+huDT(start, st)+" – "+huDT(end, et)+" · "+days+" days<br>Choose a car from the list to see the total here.</p>";
     renderPlan();
-    try { $("tbbQuote").hidden = false; } catch(_) {}
+    try { $("tbbQuote").hidden = !picked; } catch(_) {}
     checkAvailability(s+"T"+st, e+"T"+et);
     if (sw) { legFetch(s+"T"+st, sw.at); legFetch(sw.at, e+"T"+et); }
   }
@@ -1913,7 +1929,8 @@ body.tbb-in .sticky{display:none!important}
     if (hit && Date.now() - hit.t < 120000) { availKey = key; avail = hit.j; availLoading = false; afterAvail(); return; }
     availKey = key; avail = null; availLoading = true;
     clearTimeout(availTimer);
-    showAvail("loading", "<b>One moment, checking availability…</b>");
+    renderCars();
+    if (picked) showAvail("loading", "<b>One moment, checking availability…</b>");
     availTimer = setTimeout(function(){
       var seq = ++availSeq;
       fetch(avUrl(a, b))
@@ -1963,14 +1980,39 @@ body.tbb-in .sticky{display:none!important}
     return last.monthlyMode ? fmt(round100(gross/last.months)) + " / month" : fmt(gross) + (last.company ? " (gross)" : "");
   }
   function chip(act, v, label){ return '<button type="button" class="tbb-chip" data-act="'+act+'" data-v="'+v+'">'+label+'</button>'; }
-  function renderAvail(){
-    // jelvények az autókártyákon (a teljes időszakra)
-    grid.querySelectorAll(".tbb-car").forEach(function(el){
-      var b = el.querySelector(".tbb-car-av"), st = stOf(el.dataset.model);
+  // A kártyák a választott időszakra: ár, jelvény, és elöl a szabad autók
+  var fromTxt = {};
+  function renderCars(){
+    var els = [].slice.call(grid.querySelectorAll(".tbb-car")), rank = {free:0, req:1, pending:2, busy:3}, n = {free:0, req:0, pending:0, busy:0};
+    els.forEach(function(el){
+      var code = el.dataset.model, b = el.querySelector(".tbb-car-av"), f = el.querySelector(".tbb-car-from"), st = stOf(code);
+      if (!(code in fromTxt)) fromTxt[code] = f.textContent;
+      var q = quoteFor(carBy(code));
+      if (q) f.innerHTML = "<b>"+q+"</b>"+(last.monthlyMode ? "" : " · "+last.days+" days"); else f.textContent = fromTxt[code];
+      var k = avOf(code).requestOnly && st !== "busy" ? "req" : st;
+      el.dataset.av = k; el.classList.toggle("is-busy", k === "busy");
+      if (k in n) n[k]++;
       if (!st || !AV_LABEL[st]) { b.hidden = true; return; }
-      var rq = avOf(el.dataset.model).requestOnly && st !== "busy";
-      b.className = "tbb-car-av " + (rq ? "pending" : st); b.textContent = rq ? "On request" : AV_LABEL[st]; b.hidden = false;
+      b.className = "tbb-car-av " + (k === "req" ? "pending" : st); b.textContent = k === "req" ? "On request" : AV_LABEL[st]; b.hidden = false;
     });
+    if (avail) {
+      var ord = CARS.map(function(c){ return c.code; });
+      var want = els.slice().sort(function(x, y){ return (rank[x.dataset.av]||0) - (rank[y.dataset.av]||0) || ord.indexOf(x.dataset.model) - ord.indexOf(y.dataset.model); });
+      if (want.some(function(el, i){ return el !== els[i]; })) want.forEach(function(el){ grid.appendChild(el); });
+    }
+    var w = $("tbbWhen"), P = periodDT();
+    if (!last || !P) { w.hidden = true; return; }
+    var k = n.free, cls = "", txt = "Checking which cars are available…";
+    if (avail) {
+      if (k) { cls = "ok"; txt = k + (k === 1 ? " car is" : " cars are") + " available for these dates."; }
+      else { cls = "no"; txt = n.req || n.pending ? "Only cars on request are available for these dates. Tap one for details." : "No car is available for the whole period. Tap a car to see when it is free, or change the dates."; }
+    } else if (!availLoading) { cls = "no"; txt = "We could not check availability right now. You can still send your request and we will get back to you."; }
+    w.innerHTML = "<div><b>"+huDT(P.S, hhmm(P.S))+" – "+huDT(P.E, hhmm(P.E))+"</b><button type='button' class='tbb-link-btn' data-go='1'>Change dates</button></div><p class='"+cls+"'>"+txt+"</p>";
+    w.hidden = false;
+  }
+  function renderAvail(){
+    renderCars();
+    if (!picked) { showAvail("", ""); return; }
     if (!last) { showAvail("", ""); return; }
     if (swap.on) { renderSwapAvail(); return; }
     if (!avail) { if (!availLoading) showAvail("", ""); return; }
@@ -2787,7 +2829,7 @@ body.tbb-in .sticky{display:none!important}
       $("tbbHErr").hidden = true;
       var L = last || {};
       var d = {action: "partialLead", type: t, name: v("tbbHName"), phone: phone, email: email, message: msg, hp: v("tbbHHp"),
-        model: (root.querySelector('#tbbCars [aria-checked="true"]') || ($("tbbPicked") && !$("tbbPicked").hidden) || v("tbbStart")) && selected ? selected.code : "", startDate: v("tbbStart"), endDate: v("tbbEnd"), startTime: v("tbbStartTime"), endTime: v("tbbEndTime"),
+        model: picked && selected ? selected.code : "", startDate: v("tbbStart"), endDate: v("tbbEnd"), startTime: v("tbbStartTime"), endTime: v("tbbEndTime"),
         total: L.final || 0, customerType: L.company ? "ceg" : (L.final ? "magan" : ""),
         deliveryAddress: $("tbbDelivery") && $("tbbDelivery").checked ? v("tbbDelAddr") : "", stage: stage(), page: location.pathname,
         snapshot: {days: L.days, kmPack: L.kmPack, plannedKm: L.planned, gross: L.gross, deposit: L.deposit, comment: v("tbbComment"),
@@ -2867,7 +2909,7 @@ var layout=document.createElement("div");layout.className="tbb-layout";
 var main=document.createElement("div");main.className="tbb-main";
 var side=document.createElement("aside");side.className="tbb-side";
 var sh=document.createElement("div");sh.className="tbb-side-h";sh.textContent="Summary";side.appendChild(sh);
-var names=["Car","Dates","Pick-up","Details","Payment"];
+var names=["Dates","Car","Pick-up","Details","Payment"];
 var prog=document.createElement("ol");prog.className="tbb-prog";
 names.forEach(function(n,i){var li=document.createElement("li");var b=document.createElement("button");b.type="button";var s=document.createElement("span");s.textContent=(i+1)+". "+n;b.appendChild(s);li.appendChild(b);prog.appendChild(li);b.addEventListener("click",function(){if(li.classList.contains("done"))go(i+1);});});
 main.appendChild(prog);
@@ -2877,7 +2919,7 @@ var kids=[].slice.call(root.children),st=1,hi=0,first={};var helpEls=[];
 function tag(el,s){el.setAttribute("data-st",s);if(el.classList&&el.classList.contains("tbb-h")&&!first[s]){first[s]=1;el.classList.add("tbb-h1");}}
 kids.forEach(function(el){
   if(el.classList.contains("tbb-title"))return;
-  if(el.classList.contains("tbb-h")){hi++;if(hi===2)st=2;else if(hi===3)st=3;else if(hi===4)st=4;el.textContent=hi===1?"Choose your car":el.textContent.replace(/^[0-9]+[.][ ]*/,"");}
+  if(el.classList.contains("tbb-h")){hi++;if(hi===2)st=2;else if(hi===3)st=3;else if(hi===4)st=4;el.textContent=hi===1?"When do you need the car?":hi===2?"Choose your car":el.textContent.replace(/^[0-9]+[.][ ]*/,"");}
   if(el.id==="tbbResult"){side.appendChild(el);return;}
   if(el.id==="tbbQuote"){side.appendChild(el);return;}
   if(el.id==="tbbForm"){el.setAttribute("data-st","4 5");var p=4;[].slice.call(el.children).forEach(function(c){if(c.classList&&c.classList.contains("tbb-h")){p=5;c.textContent=c.textContent.replace(/^[0-9]+[.][ ]*/,"");}tag(c,p);});main.appendChild(el);return;}
@@ -2895,22 +2937,24 @@ layout.appendChild(main);layout.appendChild(side);root.appendChild(layout);
 var cur=1;
 function go(n){cur=n;root.setAttribute("data-cur",String(n));msg.hidden=true;
   [].forEach.call(prog.children,function(li,i){li.className=i+1<n?"done":(i+1===n?"cur":"");});
-  bk.style.visibility=n===1?"hidden":"visible";nx.style.display=n===5?"none":"";
+  bk.style.visibility=n===1?"hidden":"visible";nx.style.display=n===5?"none":"";nx.textContent=n===1?"See available cars":"Next";
   var top=root.getBoundingClientRect().top;if(n>1&&(top<0||top>200))root.scrollIntoView({behavior:"smooth",block:"start"});}
 function fail(t){msg.textContent=t;msg.hidden=false;return false;}
 function $(id){return document.getElementById(id);}
 function check(n){
-  if(n===1){var sel=root.querySelector('#tbbCars [aria-checked="true"]');var pk=$("tbbPicked");if(!sel&&(!pk||pk.hidden))return fail("Please choose a car to continue.");}
-  if(n===2){var s=$("tbbStart").value,e=$("tbbEnd").value;if(!s||!e)return fail("Please enter the pick-up and return dates.");if(e<s)return fail("The return can't be before the pick-up.");
-    var av=$("tbbAvail");if(av&&av.classList.contains("loading"))return fail("We are still checking availability, one moment.");if(av&&av.classList.contains("busy"))return fail("The car is not available for this period. Please choose different dates or another car.");}
+  if(n===1){var s=$("tbbStart").value,e=$("tbbEnd").value;if(!s||!e)return fail("Please enter the pick-up and return dates.");if(e<s)return fail("The return can't be before the pick-up.");
+    var t1=s+"T"+($("tbbStartTime").value||"10:00"),t2=e+"T"+($("tbbEndTime").value||"10:00");if(t2<=t1)return fail("The return must be after the pick-up.");if(new Date(t1).getTime()<Date.now()-60000)return fail("The pick-up time cannot be in the past.");}
+  if(n===2){var sel=root.querySelector('#tbbCars [aria-checked="true"]');var pk=$("tbbPicked");if(!sel&&(!pk||pk.hidden))return fail("Please choose a car to continue.");
+    var av=$("tbbAvail");if(av&&!av.hidden&&av.classList.contains("loading"))return fail("We are still checking availability, one moment.");if(av&&!av.hidden&&av.classList.contains("busy"))return fail("The car is not available for this period. Please choose different dates or another car.");}
   if(n===3){if($("tbbDelivery").checked){if(!$("tbbDelAddr").value.trim())return fail("Please enter the delivery address.");var ro=root.querySelector('input[name="tbbRet"]:checked');if(ro&&ro.value==="other"&&!$("tbbRetAddr").value.trim())return fail("Please enter the collection address.");}}
   if(n===4){var bad=0;[].forEach.call(root.querySelectorAll('#tbbForm [data-st="4"] .tbb-field'),function(f){var inp=f.querySelector("input,textarea");if(!inp||inp.offsetParent===null)return;if(f.textContent.indexOf("*")<0)return;if(!inp.value.trim()){inp.classList.add("tbb-invalid");bad++;}else inp.classList.remove("tbb-invalid");});
     if(bad)return fail("Please fill in the fields marked with an asterisk.");var em=$("tbbEmail").value;if(em.indexOf("@")<1)return fail("Please enter a valid email address.");}
   return true;}
 nx.addEventListener("click",function(){if(check(cur))go(cur+1);});
 bk.addEventListener("click",function(){if(cur>1)go(cur-1);});
+root.addEventListener("click",function(e){var g=e.target.closest("[data-go]");if(g)go(+g.getAttribute("data-go"));});
 var cars=$("tbbCars");
-if(cars)cars.addEventListener("click",function(e){var c=e.target.closest(".tbb-car");if(!c||e.target.closest("a,.tbb-info,.tbb-info-btn"))return;setTimeout(function(){if(cur===1&&check(1))go(2);},450);});
+if(cars)cars.addEventListener("click",function(e){var c=e.target.closest(".tbb-car");if(!c||e.target.closest("a,.tbb-info,.tbb-info-btn"))return;setTimeout(function(){if(cur!==2)return;var av=$("tbbAvail");if(av&&!av.hidden&&!av.classList.contains("free")){msg.hidden=true;av.scrollIntoView({behavior:"smooth",block:"center"});return;}if(check(2))go(3);},450);});
 if(suc&&window.MutationObserver){new MutationObserver(function(){root.classList.toggle("tbb-done",!suc.hidden);if(!suc.hidden)root.scrollIntoView({behavior:"smooth",block:"start"});}).observe(suc,{attributes:true,attributeFilter:["hidden"]});}
 var res=document.getElementById("tbbResult");
 function upMini(){var v=res&&res.querySelector(".tbb-hero-v,.tbb-big"),c=res&&res.querySelector("p b");if(!v){mini.hidden=true;return;}mini.hidden=false;mini.innerHTML="<span></span><b></b><i>›</i>";mini.children[0].textContent=c?c.textContent:"";mini.children[1].textContent=v.textContent;}
