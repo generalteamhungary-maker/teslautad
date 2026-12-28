@@ -1857,7 +1857,7 @@ body.tbb-in .sticky{display:none!important}
     var farEl = $("tbbFarNote"); if (farEl) farEl.hidden = !(delOn && (delKm > DEL_TIER_KM || rKm > DEL_TIER_KM));
     var final = rental + packCost + extraCost + deliveryCost + returnCost;
     var deposit = sw ? Math.max(DEPOSIT[selected.type], DEPOSIT[sw.car2.type]) : DEPOSIT[selected.type];
-    var company = isCompany();
+    var company = isCompany() && !(selected && selected.inquiry);   // az érdeklődéses (X7) ár már bruttó
     var vat = company ? Math.round(final*VAT_RATE) : 0;
     var gross = final + vat;
 
