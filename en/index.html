@@ -609,7 +609,7 @@ html,body{overflow-x:clip}
     <p class="tbb-muted">Choose your dates to see the price.</p>
   </div>
   <div class="tbb-quote" id="tbbQuote" hidden>
-    <b>Still thinking?</b> We can email you this quote – you can continue later with one click.
+    <span id="tbbQTxt"><b>Still thinking?</b> We can email you this quote – you can continue later with one click.</span>
     <div class="tbb-quote-row"><input type="email" id="tbbQEmail" autocomplete="email" placeholder="email address" aria-label="Email address for the quote"><button type="button" id="tbbQSend">Send</button></div>
     <small class="tbb-quote-msg" id="tbbQMsg" aria-live="polite"></small>
   </div>
@@ -1068,7 +1068,11 @@ body.tbb-in .sticky{display:none!important}
     {code:"X100", type:"X", name:"Tesla Model X 100D",
      img:CDN+"200000520-3a98d3a98f/700/Tesla%20Model%20X%20100D%20b%C3%A9rl%C3%A9s%20Budapest%206%20Medium.webp?ph=17bfc2da0e",
      url:"/en/cars/tesla-model-x-100d/",
-     info:["525 hp · 0–100 km/h 4.9 s","6-seat SUV, Falcon Wing doors, air suspension","Typical range ~375 km (official rated range is higher)","Enhanced Autopilot · MCU2 · charging paid by the renter"]}
+     info:["525 hp · 0–100 km/h 4.9 s","6-seat SUV, Falcon Wing doors, air suspension","Typical range ~375 km (official rated range is higher)","Enhanced Autopilot · MCU2 · charging paid by the renter"]},
+    {code:"X7", type:"X", inquiry:true, name:"Tesla Model X 100D 7-seat",
+     img:"/img/x7/tesla-model-x-7-szemelyes-1-medium.webp",
+     url:"/autoink/tesla-model-x-7-szemelyes-berles/",
+     info:["7 seats (3 rows), grey","Free Supercharging (only a possible idle fee)","Enhanced Autopilot","Booking on request only – we confirm availability"]}
   ];
 
   /* ---- Árak (ezer Ft, heti ÁTLAGÁR) ----
@@ -1080,7 +1084,8 @@ body.tbb-in .sticky{display:none!important}
     SP90:     {d1:45, d3:110,  w:165, m1:460, m3:440, m6:420, y:400},
     S75GREY:  {d1:45, d3:110,  w:170, m1:400, m3:390, m6:380, y:370},
     S75WHITE: {d1:50, d3:120,  w:180, m1:460, m3:440, m6:420, y:400},
-    X100:     {d1:65, d3:155,  w:210, m1:510, m3:500, m6:490, y:480}
+    X100:     {d1:65, d3:155,  w:210, m1:510, m3:500, m6:490, y:480},
+    X7:       {d1:84.5, d3:201.5, w:273, m1:663, m3:650, m6:637, y:624}   // 7 személyes szürke X: a fekete X ára +30% (Ádám, 12-28)
   };
   // A hétvége (P–V) és a hétköznap (H–Cs) aránya a régi árlistából – ezt tartjuk meg
   var WEEKEND_RATIO = {S:1.15, X:1.15};
@@ -1133,7 +1138,7 @@ body.tbb-in .sticky{display:none!important}
   var nf = function(n){ return Number(n).toLocaleString("en-GB").replace(/,/g," "); };
   // Előválasztott autó: data-car attribútum, vagy az autó saját oldalának URL-je alapján
   var PATH_CAR = {"teslamodels75dberles":"S75WHITE","tesla-s-75d-budapest-berles":"S75GREY",
-                  "tesla-model-s-85-berles":"S85","tesla-model-s-p85-p90-berles":"SP90","tesla-model-x-100d-berles":"X100"};
+                  "tesla-model-s-85-berles":"S85","tesla-model-s-p85-p90-berles":"SP90","tesla-model-x-100d-berles":"X100","tesla-model-x-7-szemelyes-berles":"X7"};
   var preCode = (document.getElementById("tbb").getAttribute("data-car") || "").toUpperCase();
   if (!preCode) for (var pk in PATH_CAR) if (location.pathname.indexOf(pk) >= 0) { preCode = PATH_CAR[pk]; break; }
   var preCar = CARS.filter(function(c){ return c.code === preCode; })[0];
@@ -1235,8 +1240,8 @@ body.tbb-in .sticky{display:none!important}
   function carBy(code){ return CARS.filter(function(c){ return c.code === code; })[0]; }
   function fillSwapSelect(){
     var sel = $("tbbSwapCar2");
-    if (!swap.car2 || swap.car2 === selected) swap.car2 = CARS.filter(function(c){ return c !== selected; })[0];
-    sel.innerHTML = CARS.filter(function(c){ return c !== selected; }).map(function(c){
+    if (!swap.car2 || swap.car2 === selected || swap.car2.inquiry) swap.car2 = CARS.filter(function(c){ return c !== selected && !c.inquiry; })[0];
+    sel.innerHTML = CARS.filter(function(c){ return c !== selected && !c.inquiry; }).map(function(c){
       return '<option value="'+c.code+'"'+(c === swap.car2 ? " selected" : "")+'>'+c.name+'</option>';
     }).join("");
     $("tbbSwapCar1").textContent = selected.name;
@@ -1957,6 +1962,7 @@ body.tbb-in .sticky{display:none!important}
     if (!picked) $("tbbResult").innerHTML = "<p class='tbb-muted'>"+huDT(start, st)+" – "+huDT(end, et)+" · "+days+" days<br>Choose a car from the list to see the total here.</p>";
     renderPlan();
     try { $("tbbQuote").hidden = !picked; } catch(_) {}
+    applyInq();
     checkAvailability(s+"T"+st, e+"T"+et);
     if (sw) { legFetch(s+"T"+st, sw.at); legFetch(sw.at, e+"T"+et); }
   }
@@ -2035,15 +2041,17 @@ body.tbb-in .sticky{display:none!important}
   // A kártyák a választott időszakra: ár, jelvény, és elöl a szabad autók
   var fromTxt = {};
   function renderCars(){
-    var els = [].slice.call(grid.querySelectorAll(".tbb-car")), rank = {free:0, req:1, pending:2, busy:3}, n = {free:0, req:0, pending:0, busy:0};
+    var els = [].slice.call(grid.querySelectorAll(".tbb-car")), rank = {free:0, req:1, inq:1.5, pending:2, busy:3}, n = {free:0, req:0, pending:0, busy:0};
     els.forEach(function(el){
       var code = el.dataset.model, b = el.querySelector(".tbb-car-av"), f = el.querySelector(".tbb-car-from"), st = stOf(code);
       if (!(code in fromTxt)) fromTxt[code] = f.textContent;
       var q = quoteFor(carBy(code));
       if (q) f.innerHTML = "<b>"+q+"</b>"+(last.monthlyMode ? "" : " · "+last.days+" days"); else f.textContent = fromTxt[code];
-      var k = avOf(code).requestOnly && st !== "busy" ? "req" : st;
+      var inq = (carBy(code) || {}).inquiry;   // csak érdeklődésre foglalható autó (X7): saját jelvény, nem számít a szabadok közé
+      var k = inq ? "inq" : (avOf(code).requestOnly && st !== "busy" ? "req" : st);
       el.dataset.av = k; el.classList.toggle("is-busy", k === "busy");
       if (k in n) n[k]++;
+      if (inq) { b.className = "tbb-car-av pending"; b.textContent = "On request"; b.hidden = false; return; }
       if (!st || !AV_LABEL[st]) { b.hidden = true; return; }
       b.className = "tbb-car-av " + (k === "req" ? "pending" : st); b.textContent = k === "req" ? "On request" : AV_LABEL[st]; b.hidden = false;
     });
@@ -2062,10 +2070,20 @@ body.tbb-in .sticky{display:none!important}
     w.innerHTML = "<div><b>"+huDT(P.S, hhmm(P.S))+" – "+huDT(P.E, hhmm(P.E))+"</b><button type='button' class='tbb-link-btn' data-go='1'>Change dates</button></div><p class='"+cls+"'>"+txt+"</p>";
     w.hidden = false;
   }
+  // Csak érdeklődésre foglalható autó (X7): a szerződéses űrlap helyett az ajánlatkérő doboz látszik
+  var qTxt0 = null;
+  function applyInq(){
+    var inq = !!((typeof picked === "undefined" || picked) && selected && selected.inquiry), f = $("tbbForm"), q = $("tbbQTxt");
+    if (f) { f.hidden = inq; var h = f.previousElementSibling; if (h && h.classList && h.classList.contains("tbb-h")) h.hidden = inq; }
+    if (q) { if (qTxt0 === null) qTxt0 = q.innerHTML; q.innerHTML = inq ? "<b>Quote request</b> – this car is rented on request. Enter your email: we send you the quote and confirm availability." : qTxt0; }
+    if (inq) try { $("tbbQuote").hidden = false; } catch(_) {}
+  }
   function renderAvail(){
+    applyInq();
     renderCars();
     if (!picked) { showAvail("", ""); return; }
     if (!last) { showAvail("", ""); return; }
+    if (selected && selected.inquiry) { showAvail("pending", "<b>The "+selected.name+" can be booked on request only.</b> Ask for a quote below with your email address (or request a callback): we confirm availability for your dates within 1 business day. Free Supercharging. Contract and payment request are sent only after confirmation."); return; }
     if (swap.on) { renderSwapAvail(); return; }
     if (!avail) { if (!availLoading) showAvail("", ""); return; }
     var info = avOf(selected.code), st = info.status;
@@ -2472,6 +2490,7 @@ body.tbb-in .sticky{display:none!important}
   $("tbbForm").addEventListener("submit", function(e){
     e.preventDefault();
     if (sending) return;                                    // dupla kattintás védelem
+    if (selected && selected.inquiry) { applyInq(); return; }   // X7: csak ajánlatkérés, foglalás nem küldhető
     var errs = validate();
     var box = $("tbbError");
     if (errs.length) { box.innerHTML = errs.join("<br>"); box.hidden = false; $("tbbOverride").hidden = true; return; }
