@@ -2007,8 +2007,9 @@ body.tbb-in .sticky{display:none!important}
   function applyInq(){
     var inq = !!((typeof picked === "undefined" || picked) && selected && selected.inquiry), f = $("tbbForm"), q = $("tbbQTxt");
     if (f) { f.hidden = inq; var h = f.previousElementSibling; if (h && h.classList && h.classList.contains("tbb-h")) h.hidden = inq; }
-    if (q) { if (qTxt0 === null) qTxt0 = q.innerHTML; q.innerHTML = inq ? "<b>Ajánlatkérés</b> – ezt az autót érdeklődés alapján adjuk ki. Írja be az e-mail-címét: elküldjük az ajánlatot, és visszajelzünk az elérhetőségről." : qTxt0; }
+    if (q) { if (qTxt0 === null) qTxt0 = q.innerHTML; q.innerHTML = inq ? "<b>Ajánlatkérés</b> – ezt az autót érdeklődés alapján adjuk ki. Írja be az e-mail-címét: elküldjük az ajánlatot, és visszajelzünk az elérhetőségről. Az ár bruttó, a 27% ÁFÁ-t tartalmazza." : qTxt0; }
     if (inq) try { $("tbbQuote").hidden = false; } catch(_) {}
+    var R0 = document.getElementById("tbb"); if (R0) R0.setAttribute("data-inq", inq ? "1" : "0");
   }
   function renderAvail(){
     applyInq();
@@ -2957,10 +2958,14 @@ nav.appendChild(bk);nav.appendChild(nx);
 var suc=document.getElementById("tbbSuccess");main.insertBefore(msg,suc);main.insertBefore(nav,suc);helpEls.forEach(function(h){main.insertBefore(h,suc);});
 layout.appendChild(main);layout.appendChild(side);root.appendChild(layout);
 var cur=1;
-function go(n){cur=n;root.setAttribute("data-cur",String(n));msg.hidden=true;
+function go(n){if(n>2&&root.getAttribute("data-inq")==="1")n=2;cur=n;root.setAttribute("data-cur",String(n));msg.hidden=true;
   [].forEach.call(prog.children,function(li,i){li.className=i+1<n?"done":(i+1===n?"cur":"");});
   bk.style.visibility=n===1?"hidden":"visible";nx.style.display=n===5?"none":"";
-  var top=root.getBoundingClientRect().top;if(n>1&&(top<0||top>200))root.scrollIntoView({behavior:"smooth",block:"start"});}
+  relbl();var top=root.getBoundingClientRect().top;if(n>1&&(top<0||top>200))root.scrollIntoView({behavior:"smooth",block:"start"});}
+function inqOn(){return root.getAttribute("data-inq")==="1";}
+var HUL=(document.documentElement.lang||"hu").indexOf("en")!==0;
+function relbl(){if(cur!==2)return;nx.textContent=inqOn()?(HUL?"Ajánlatot kérek":"Request a quote"):(HUL?"Tovább":"Next");}
+function toQ(){var q=document.getElementById("tbbQuote");if(!q)return;q.hidden=false;msg.hidden=true;q.scrollIntoView({behavior:"smooth",block:"center"});var e=document.getElementById("tbbQEmail");if(e)setTimeout(function(){try{e.focus({preventScroll:true});}catch(_){}},450);}
 function fail(t){msg.textContent=t;msg.hidden=false;return false;}
 function $(id){return document.getElementById(id);}
 function check(n){
@@ -2971,7 +2976,7 @@ function check(n){
   if(n===4){var bad=0;[].forEach.call(root.querySelectorAll('#tbbForm [data-st="4"] .tbb-field'),function(f){var inp=f.querySelector("input,textarea");if(!inp||inp.offsetParent===null)return;if(f.textContent.indexOf("*")<0)return;if(!inp.value.trim()){inp.classList.add("tbb-invalid");bad++;}else inp.classList.remove("tbb-invalid");});
     if(bad)return fail("Kérjük, töltse ki a csillaggal jelölt mezőket.");var em=$("tbbEmail").value;if(em.indexOf("@")<1)return fail("Adjon meg érvényes e-mail címet.");}
   return true;}
-nx.addEventListener("click",function(){if(check(cur))go(cur+1);});
+nx.addEventListener("click",function(){if(cur===2&&inqOn()){toQ();return;}if(check(cur))go(cur+1);});
 bk.addEventListener("click",function(){if(cur>1)go(cur-1);});
 var cars=$("tbbCars");
 if(cars)cars.addEventListener("click",function(e){var c=e.target.closest(".tbb-car");if(!c||e.target.closest("a,.tbb-info,.tbb-info-btn"))return;setTimeout(function(){if(cur===1&&check(1))go(2);},450);});
@@ -2979,6 +2984,7 @@ if(suc&&window.MutationObserver){new MutationObserver(function(){root.classList.
 var res=document.getElementById("tbbResult");
 function upMini(){var v=res&&res.querySelector(".tbb-hero-v,.tbb-big"),c=res&&res.querySelector("p b");if(!v){mini.hidden=true;return;}mini.hidden=false;mini.innerHTML="<span></span><b></b><i>›</i>";mini.children[0].textContent=c?c.textContent:"";mini.children[1].textContent=v.textContent;}
 if(res&&window.MutationObserver){new MutationObserver(upMini).observe(res,{childList:true,subtree:true});upMini();}
+if(window.MutationObserver)new MutationObserver(relbl).observe(root,{attributes:true,attributeFilter:["data-inq"]});
 go(1);
 })();
 </script>

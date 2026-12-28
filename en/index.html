@@ -1072,7 +1072,7 @@ body.tbb-in .sticky{display:none!important}
     {code:"X7", type:"X", inquiry:true, name:"Tesla Model X 100D 7-seat",
      img:"/img/x7/tesla-model-x-7-szemelyes-1-medium.webp",
      url:"/autoink/tesla-model-x-7-szemelyes-berles/",
-     info:["7 seats (3 rows), grey","Free Supercharging (only a possible idle fee)","Enhanced Autopilot","Booking on request only – we confirm availability"]}
+     info:["7 seats (3 rows), grey","Free Supercharging (only a possible congestion fee)","Enhanced Autopilot","Booking on request only – we confirm availability"]}
   ];
 
   /* ---- Árak (ezer Ft, heti ÁTLAGÁR) ----
@@ -2065,7 +2065,7 @@ body.tbb-in .sticky{display:none!important}
     var k = n.free, cls = "", txt = "Checking which cars are available…";
     if (avail) {
       if (k) { cls = "ok"; txt = k + (k === 1 ? " car is" : " cars are") + " available for these dates."; }
-      else { cls = "no"; txt = n.req || n.pending ? "Only cars on request are available for these dates. Tap one for details." : "No car is available for the whole period. Tap a car to see when it is free, or change the dates."; }
+      else { cls = "no"; txt = n.req || n.pending ? "Only cars on request are available for these dates. Tap one for details." : "No car is available for the whole period. Tap a car to see when it is free, or change the dates."; if (CARS.some(function(c){ return c.inquiry; })) txt += " You can still request a quote for the 7-seat Model X."; }
     } else if (!availLoading) { cls = "no"; txt = "We could not check availability right now. You can still send your request and we will get back to you."; }
     w.innerHTML = "<div><b>"+huDT(P.S, hhmm(P.S))+" – "+huDT(P.E, hhmm(P.E))+"</b><button type='button' class='tbb-link-btn' data-go='1'>Change dates</button></div><p class='"+cls+"'>"+txt+"</p>";
     w.hidden = false;
@@ -2075,8 +2075,9 @@ body.tbb-in .sticky{display:none!important}
   function applyInq(){
     var inq = !!((typeof picked === "undefined" || picked) && selected && selected.inquiry), f = $("tbbForm"), q = $("tbbQTxt");
     if (f) { f.hidden = inq; var h = f.previousElementSibling; if (h && h.classList && h.classList.contains("tbb-h")) h.hidden = inq; }
-    if (q) { if (qTxt0 === null) qTxt0 = q.innerHTML; q.innerHTML = inq ? "<b>Quote request</b> – this car is rented on request. Enter your email: we send you the quote and confirm availability." : qTxt0; }
+    if (q) { if (qTxt0 === null) qTxt0 = q.innerHTML; q.innerHTML = inq ? "<b>Quote request</b> – this car is rented on request. Enter your email: we send you the quote and confirm availability. The price is gross, incl. 27% VAT." : qTxt0; }
     if (inq) try { $("tbbQuote").hidden = false; } catch(_) {}
+    var R0 = document.getElementById("tbb"); if (R0) R0.setAttribute("data-inq", inq ? "1" : "0");
   }
   function renderAvail(){
     applyInq();
@@ -2937,7 +2938,7 @@ body.tbb-in .sticky{display:none!important}
 
 
 </div></section>
-<div class="safe"><div class="wrap"><b>Secure booking</b><span class="sf-i">Bank transfer</span><span class="sf-i">Cash at pick-up</span><span class="sf-i">Online contract</span><span class="sf-i">E-invoice</span><span class="sf-i">Free Supercharging on selected cars</span><p>Owner-run, 5 own Teslas · No hidden costs · Free cancellation up to 30 days before</p></div></div>
+<div class="safe"><div class="wrap"><b>Secure booking</b><span class="sf-i">Bank transfer</span><span class="sf-i">Cash at pick-up</span><span class="sf-i">Online contract</span><span class="sf-i">E-invoice</span><span class="sf-i">Free Supercharging on selected cars</span><p>Owner-run, 6 own Teslas · No hidden costs · Free cancellation up to 30 days before</p></div></div>
 <div class="trust"><div class="wrap">
   <div><b><small>from </small>21 400 Ft<small>/day</small></b><span>for 1 week · 150 000 Ft in total</span></div>
   <div><b><small>from </small>12 700 Ft<small>/day</small></b><span>on a monthly rental · 380 000 Ft/month</span></div>
@@ -3071,10 +3072,14 @@ nav.appendChild(bk);nav.appendChild(nx);
 var suc=document.getElementById("tbbSuccess");main.insertBefore(msg,suc);main.insertBefore(nav,suc);helpEls.forEach(function(h){main.insertBefore(h,suc);});
 layout.appendChild(main);layout.appendChild(side);root.appendChild(layout);
 var cur=1;
-function go(n){cur=n;root.setAttribute("data-cur",String(n));msg.hidden=true;
+function go(n){if(n>2&&root.getAttribute("data-inq")==="1")n=2;cur=n;root.setAttribute("data-cur",String(n));msg.hidden=true;
   [].forEach.call(prog.children,function(li,i){li.className=i+1<n?"done":(i+1===n?"cur":"");});
   bk.style.visibility=n===1?"hidden":"visible";nx.style.display=n===5?"none":"";nx.textContent=n===1?"See available cars":"Next";
-  var top=root.getBoundingClientRect().top;if(n>1&&(top<0||top>200))root.scrollIntoView({behavior:"smooth",block:"start"});}
+  relbl();var top=root.getBoundingClientRect().top;if(n>1&&(top<0||top>200))root.scrollIntoView({behavior:"smooth",block:"start"});}
+function inqOn(){return root.getAttribute("data-inq")==="1";}
+var HUL=(document.documentElement.lang||"hu").indexOf("en")!==0;
+function relbl(){if(cur!==2)return;nx.textContent=inqOn()?(HUL?"Ajánlatot kérek":"Request a quote"):(HUL?"Tovább":"Next");}
+function toQ(){var q=document.getElementById("tbbQuote");if(!q)return;q.hidden=false;msg.hidden=true;q.scrollIntoView({behavior:"smooth",block:"center"});var e=document.getElementById("tbbQEmail");if(e)setTimeout(function(){try{e.focus({preventScroll:true});}catch(_){}},450);}
 function fail(t){msg.textContent=t;msg.hidden=false;return false;}
 function $(id){return document.getElementById(id);}
 function check(n){
@@ -3086,15 +3091,16 @@ function check(n){
   if(n===4){var bad=0;[].forEach.call(root.querySelectorAll('#tbbForm [data-st="4"] .tbb-field'),function(f){var inp=f.querySelector("input,textarea");if(!inp||inp.offsetParent===null)return;if(f.textContent.indexOf("*")<0)return;if(!inp.value.trim()){inp.classList.add("tbb-invalid");bad++;}else inp.classList.remove("tbb-invalid");});
     if(bad)return fail("Please fill in the fields marked with an asterisk.");var em=$("tbbEmail").value;if(em.indexOf("@")<1)return fail("Please enter a valid email address.");}
   return true;}
-nx.addEventListener("click",function(){if(check(cur))go(cur+1);});
+nx.addEventListener("click",function(){if(cur===2&&inqOn()){toQ();return;}if(check(cur))go(cur+1);});
 bk.addEventListener("click",function(){if(cur>1)go(cur-1);});
 root.addEventListener("click",function(e){var g=e.target.closest("[data-go]");if(g)go(+g.getAttribute("data-go"));});
 var cars=$("tbbCars");
-if(cars)cars.addEventListener("click",function(e){var c=e.target.closest(".tbb-car");if(!c||e.target.closest("a,.tbb-info,.tbb-info-btn"))return;setTimeout(function(){if(cur!==2)return;var av=$("tbbAvail");if(av&&!av.hidden&&!av.classList.contains("free")){msg.hidden=true;av.scrollIntoView({behavior:"smooth",block:"center"});return;}if(check(2))go(3);},450);});
+if(cars)cars.addEventListener("click",function(e){var c=e.target.closest(".tbb-car");if(!c||e.target.closest("a,.tbb-info,.tbb-info-btn"))return;setTimeout(function(){if(cur!==2)return;if(inqOn()){toQ();return;}var av=$("tbbAvail");if(av&&!av.hidden&&!av.classList.contains("free")){msg.hidden=true;av.scrollIntoView({behavior:"smooth",block:"center"});return;}if(check(2))go(3);},450);});
 if(suc&&window.MutationObserver){new MutationObserver(function(){root.classList.toggle("tbb-done",!suc.hidden);if(!suc.hidden)root.scrollIntoView({behavior:"smooth",block:"start"});}).observe(suc,{attributes:true,attributeFilter:["hidden"]});}
 var res=document.getElementById("tbbResult");
 function upMini(){var v=res&&res.querySelector(".tbb-hero-v,.tbb-big"),c=res&&res.querySelector("p b");if(!v){mini.hidden=true;return;}mini.hidden=false;mini.innerHTML="<span></span><b></b><i>›</i>";mini.children[0].textContent=c?c.textContent:"";mini.children[1].textContent=v.textContent;}
 if(res&&window.MutationObserver){new MutationObserver(upMini).observe(res,{childList:true,subtree:true});upMini();}
+if(window.MutationObserver)new MutationObserver(relbl).observe(root,{attributes:true,attributeFilter:["data-inq"]});
 go(1);
 })();
 </script>
