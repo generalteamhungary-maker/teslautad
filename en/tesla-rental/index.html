@@ -842,6 +842,7 @@ html,body{overflow-x:clip}
   border-radius:50%;position:absolute;right:18px;top:50%;margin-top:-9px;animation:tbb-spin .8s linear infinite}
 .tbb-btn[disabled] .tbb-spinner{display:block}
 @keyframes tbb-spin{to{transform:rotate(360deg)}}
+.tbb-cars.tbb-wait{display:none!important}.tbb-cars-load{display:flex;align-items:center;justify-content:center;gap:12px;min-height:160px;padding:24px;border:1px dashed #d6d6da;border-radius:14px;color:#555;font-weight:600;background:#fafafa}.tbb-cars-load[hidden]{display:none}.tbb-cars-spin{width:22px;height:22px;border:3px solid #ddd;border-top-color:#e10600;border-radius:50%;animation:tbb-spin .8s linear infinite}
 .tbb-task.lock{opacity:.55}.tbb-task.lock .n{background:#b9bcc4}
 .tbb-success{background:#fff;border:1px solid var(--tbb-line);border-radius:14px;padding:20px;margin-top:20px}
 .tbb-okh{display:flex;gap:12px;align-items:center;margin:0 0 14px}
@@ -2008,6 +2009,11 @@ body.tbb-in .sticky{display:none!important}
       var want = els.slice().sort(function(x, y){ return (rank[x.dataset.av]||0) - (rank[y.dataset.av]||0) || ord.indexOf(x.dataset.model) - ord.indexOf(y.dataset.model); });
       if (want.some(function(el, i){ return el !== els[i]; })) want.forEach(function(el){ grid.appendChild(el); });
     }
+    // Amíg az elérhetőség töltődik, az autók nem látszanak (ne tűnjön úgy, mintha mind szabad lenne)
+    var wait = !!(availLoading && last && periodDT()), ld = $("tbbCarsLoad");
+    if (!ld) { ld = document.createElement("div"); ld.id = "tbbCarsLoad"; ld.className = "tbb-cars-load"; ld.setAttribute("role", "status"); ld.setAttribute("aria-live", "polite");
+      ld.innerHTML = '<span class="tbb-cars-spin" aria-hidden="true"></span>Checking which cars are available…'; grid.parentNode.insertBefore(ld, grid.nextSibling); }
+    ld.hidden = !wait; grid.classList.toggle("tbb-wait", wait);
     var w = $("tbbWhen"), P = periodDT();
     if (!last || !P) { w.hidden = true; return; }
     var k = n.free, cls = "", txt = "Checking which cars are available…";
