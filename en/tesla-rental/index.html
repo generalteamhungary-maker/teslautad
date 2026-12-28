@@ -647,7 +647,7 @@ html,body{overflow-x:clip}
       </label>
     </div>
     <label class="tbb-field">Comments
-      <textarea id="tbbComment" rows="3" placeholder="E.g. pick-up time, travel abroad, additional driver…"></textarea><div id="tbbInvWarn" hidden style="margin:8px 0 0;padding:10px 12px;border-radius:8px;background:#fff4e5;border:1px solid #f0b45a;color:#5a3a00;font-size:13.5px;line-height:1.45"><b>Need a company invoice?</b> We can only issue a company invoice if the company is the renter. As a private person the invoice is issued in your name, without VAT. For a company invoice, choose “Company” above – you will see the company price there (+27% VAT, deductible for the company). <button type="button" id="tbbInvSwitch" style="margin-top:6px;padding:6px 12px;border:0;border-radius:6px;background:#c8102e;color:#fff;font-weight:600;cursor:pointer">Switch to company</button></div>
+      <textarea id="tbbComment" rows="3" placeholder="E.g. pick-up time, travel abroad, additional driver…"></textarea><div id="tbbInvWarn" hidden style="margin:8px 0 0;padding:10px 12px;border-radius:8px;background:#fff4e5;border:1px solid #f0b45a;color:#5a3a00;font-size:13.5px;line-height:1.45"><b>Need a company invoice?</b> We can only issue a company invoice if the company is the renter. As a private person the invoice is issued in your name, without VAT. For a company invoice, choose “Company” above – for rentals starting in 2026 we add 27% VAT (deductible for the company); from 1 January 2027 companies pay the same price, without VAT. <button type="button" id="tbbInvSwitch" style="margin-top:6px;padding:6px 12px;border:0;border-radius:6px;background:#c8102e;color:#fff;font-weight:600;cursor:pointer">Switch to company</button></div>
     </label>
     <p class="tbb-note" style="margin:-4px 0 12px">A trip abroad, an additional driver or any other request that differs from the contract is possible with the lessor's written permission – write it here, and the permission will be recorded in the handover report at pickup.</p>
 
@@ -1805,7 +1805,7 @@ body.tbb-in .sticky{display:none!important}
     var farEl = $("tbbFarNote"); if (farEl) farEl.hidden = !(delOn && (delKm > DEL_TIER_KM || rKm > DEL_TIER_KM));
     var final = rental + packCost + extraCost + deliveryCost + returnCost;
     var deposit = sw ? Math.max(DEPOSIT[selected.type], DEPOSIT[sw.car2.type]) : DEPOSIT[selected.type];
-    var company = isCompany();
+    var coReal = isCompany(), company = coReal && vatEra();   // 2027-től cégnek is az e.v. számláz, ÁFA nélkül
     var vat = company ? Math.round(final*VAT_RATE) : 0;
     var gross = final + vat;
 
@@ -1821,7 +1821,7 @@ body.tbb-in .sticky{display:none!important}
     last = {days:days, wd:wd, we:we, base:base, disc:disc, discountAmount:discountAmount, rental:rental,
             included:included, planned:planned, extraKm:extraKm, extraCost:extraCost,
             delKm:delKm, deliveryCost:deliveryCost, delOffHours:delOn && delOff, retOffHours:rMode !== "none" && retOff, retMode:rMode, retKm:rKm, returnCost:returnCost, final:final, deposit:deposit,
-            company:company, vat:vat, gross:gross, startTime:st, endTime:et,
+            company:coReal, vatOn:company, vat:vat, gross:gross, startTime:st, endTime:et,
             monthlyMode:monthlyMode, months:months, monthly:monthly, monthlyRent:monthlyRent, monthlyKm:monthlyKm,
             monthlyGross:monthly+monthlyVat, kmPack:packKm, kmPackCost:packCost, swap:sw, swapInvalid:!!(swap.on && !sw), kmPrice:KM_EXTRA_PRICE};
 
@@ -1982,8 +1982,8 @@ body.tbb-in .sticky{display:none!important}
     var start = parse($("tbbStart").value);
     var rental = rentalFor(car, start, last.days);
     var net = rental + packPrice(last.kmPack, car.type) + last.extraKm*KM_EXTRA[car.type] + last.deliveryCost + last.returnCost;
-    var gross = last.company ? Math.round(net*(1+VAT_RATE)) : net;
-    return last.monthlyMode ? fmt(round100(gross/last.months)) + " / month" : fmt(gross) + (last.company ? " (gross)" : "");
+    var gross = last.vatOn ? Math.round(net*(1+VAT_RATE)) : net;
+    return last.monthlyMode ? fmt(round100(gross/last.months)) + " / month" : fmt(gross) + (last.vatOn ? " (gross)" : "");
   }
   function chip(act, v, label){ return '<button type="button" class="tbb-chip" data-act="'+act+'" data-v="'+v+'">'+label+'</button>'; }
   // A kártyák a választott időszakra: ár, jelvény, és elöl a szabad autók
@@ -2102,8 +2102,8 @@ body.tbb-in .sticky{display:none!important}
     var rent = round100(rentalFor(c1, start, last.days)*f1) + round100(rentalFor(c2, start, last.days)*(1-f1));
     var kmP = Math.round(KM_EXTRA[c1.type]*f1 + KM_EXTRA[c2.type]*(1-f1));
     var net = rent + Math.max(packPrice(last.kmPack, c1.type), packPrice(last.kmPack, c2.type)) + last.extraKm*kmP + last.deliveryCost + last.returnCost;
-    var gross = last.company ? Math.round(net*(1+VAT_RATE)) : net;
-    return last.monthlyMode ? fmt(round100(gross/last.months)) + " / month" : fmt(gross) + (last.company ? " (gross)" : "");
+    var gross = last.vatOn ? Math.round(net*(1+VAT_RATE)) : net;
+    return last.monthlyMode ? fmt(round100(gross/last.months)) + " / month" : fmt(gross) + (last.vatOn ? " (gross)" : "");
   }
   // Autócsere-lehetőségek, ha a választott autó csak az időszak egy részében szabad
   function swapItems(info){
@@ -2188,6 +2188,8 @@ body.tbb-in .sticky{display:none!important}
     nowFloor();
     calculate();
   });
+  var CO_EV_FROM = "2027-01-01";   // ettől induló bérlésnél a céges bérlő is az egyéni ár (e.v. számláz, ÁFA nélkül)
+  function vatEra(){ var s = ($("tbbStart") || {}).value || ""; return !s || s < CO_EV_FROM; }
   function isCompany(){ var r = document.querySelector('input[name="tbbType"]:checked'); return !!r && r.value === "ceg"; }
   function invHit(){ var t=($("tbbComment")||{}).value||""; return !isCompany() && /(c[ée]g(es|re|em|ünk|nek|em)?\b|c[ée]ges\s*sz[aá]ml|\bkft\b|\bbt\b|\bzrt\b|\bnyrt\b|\bkkt\b|ad[oó]sz[aá]m|company|invoice to|vat number|tax number)/i.test(t); }
   function invCheck(){ var w=$("tbbInvWarn"); if (w) w.hidden=!invHit(); }
@@ -2396,7 +2398,7 @@ body.tbb-in .sticky{display:none!important}
       if (sp < ep) { errs.push("The earliest possible pick-up is " + huD(ep) + ", " + hhmm(ep) + " (customer service hours: weekdays 9:00–17:00, weekends 10:00–18:00)."); nowFloor(); }
       if (last.swapInvalid) errs.push("Car switch: " + ($("tbbSwapHint").textContent || "enter the time of the switch.") + " (Or close the car switch.)");
     }
-    if (invHit() && !window._tbbInvAck) { window._tbbInvAck = true; errs.push("Your comment asks for a company invoice, but you are booking as a private person. A company invoice is only possible when renting as a company (+27% VAT) – choose “Company”, or submit again to keep the private booking."); invCheck(); }
+    if (invHit() && !window._tbbInvAck) { window._tbbInvAck = true; errs.push("Your comment asks for a company invoice, but you are booking as a private person. A company invoice is only possible when renting as a company – choose “Company”, or submit again to keep the private booking."); invCheck(); }
     if ($("tbbName").value.trim().length < 3) { errs.push("Please enter your name."); $("tbbName").classList.add("tbb-invalid"); }
     if (!/^(?!.*\.\.)[^\s@.][^\s@]*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/.test($("tbbEmail").value.trim())) { errs.push("Please enter a valid email address."); $("tbbEmail").classList.add("tbb-invalid"); }
     if (normPhone($("tbbPhone").value).length < 8) { errs.push("Please enter a valid phone number."); $("tbbPhone").classList.add("tbb-invalid"); }
