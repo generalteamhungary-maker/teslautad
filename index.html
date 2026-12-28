@@ -1862,7 +1862,7 @@ body.tbb-in .sticky{display:none!important}
     var farEl = $("tbbFarNote"); if (farEl) farEl.hidden = !(delOn && (delKm > DEL_TIER_KM || rKm > DEL_TIER_KM));
     var final = rental + packCost + extraCost + deliveryCost + returnCost;
     var deposit = sw ? Math.max(DEPOSIT[selected.type], DEPOSIT[sw.car2.type]) : DEPOSIT[selected.type];
-    var coReal = isCompany(), company = coReal && vatEra();   // 2027-től cégnek is az e.v. számláz, ÁFA nélkül
+    var coReal = isCompany(), company = coReal && vatEra() && !(selected && selected.inquiry);   // az X7 ára már bruttó;   // 2027-től cégnek is az e.v. számláz, ÁFA nélkül
     var vat = company ? Math.round(final*VAT_RATE) : 0;
     var gross = final + vat;
 
