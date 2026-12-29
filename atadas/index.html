@@ -447,6 +447,8 @@ html,body{overflow-x:clip}
 .tbs .ho-shot input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .tbs .ho-imgs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
 .tbs .ho-imgs figure{margin:0}
+.tbs .ho-need{font-size:13.5px;margin:6px 0 0;color:#171a20}.tbs .ho-need b{font-weight:700}
+.tbs .ho-minta{margin:0 0 10px}.tbs .ho-minta img,.tbs .ho-minta-ph{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px dashed #c9ccd2;display:block}.tbs .ho-minta-ph{display:flex;align-items:center;justify-content:center;background:#f4f5f7;color:#9a9da3;font-size:13px;aspect-ratio:auto!important;height:44px}.tbs .ho-minta-ph[hidden],.tbs .ho-minta img[hidden]{display:none}.tbs .ho-minta figcaption{font-size:12px;color:var(--mut);margin-top:3px}
 .tbs .ho-imgs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
 .tbs .ho-imgs figcaption{font-size:12px;color:var(--mut);margin-top:3px}
 .tbs .ho-nav{display:flex;gap:8px;margin-top:10px}.tbs .ho-nav .btn{flex:1 1 0;padding:12px 8px;min-width:0}
@@ -543,9 +545,11 @@ html,body{overflow-x:clip}
           <div class="k" id="hoStepK"></div>
           <h3 id="hoStepT"></h3>
           <p id="hoStepH"></p>
+          <p class="ho-need" id="hoStepN" hidden></p>
         </div>
       </div>
       <div>
+          <figure class="ho-minta" id="hoMinta" hidden><div class="ho-minta-ph" id="hoMintaPh">Mintakép hamarosan</div><img alt="Mintakép" id="hoMintaImg" hidden><figcaption>Minta: így nézzen ki a fotó</figcaption></figure>
           <div class="ho-imgs" id="hoImgs" hidden></div>
           <button class="ho-shot" type="button" id="hoRetry" hidden style="border:0;font:inherit;margin-bottom:8px;background:#171a20">⟳ <span id="hoRetryTxt">Feltöltés újra</span></button>
           <label class="ho-shot" id="hoShot"><span>📷</span><span id="hoShotTxt">Fotó készítése</span><input type="file" accept="image/*" capture="environment" id="hoFile"></label>
@@ -680,7 +684,8 @@ html,body{overflow-x:clip}
   var P = {bal_elso_sarok:[20,16,52,46], eleje:[70,9,70,38], frunk:[70,20,70,52], jobb_elso_sarok:[120,16,88,46], jobb_elso_kerek:[118,68,97,72],
     jobb_oldal:[127,110,97,110], jobb_hatso_kerek:[118,150,97,150], jobb_hatso_sarok:[120,206,88,176], hatulja:[70,213,70,184], csomagtarto:[70,200,70,168],
     bal_hatso_sarok:[20,206,52,176], bal_hatso_kerek:[22,150,43,150], bal_oldal:[13,110,43,110], hatso_ulesek:[28,132,58,130], bal_elso_kerek:[22,68,43,72],
-    szelvedo:[28,90,62,64], elso_ulesek:[57,100,70,86], kijelzo_km:[60,92,70,74], kijelzo_toltes:[60,92,70,74]};
+    szelvedo:[28,90,62,64], elso_ulesek:[57,100,70,86], kijelzo_km:[60,92,70,74], kijelzo_toltes:[60,92,70,74],
+    alvaz_eleje:[70,14,70,44], alvaz_jobb:[124,110,92,110], alvaz_hatulja:[70,210,70,178], alvaz_bal:[16,110,48,110], hatso_labter:[28,128,56,138], vezeto_labter:[28,96,54,96], utas_labter:[112,96,86,96]};
   function svg(key){
     var s = '<svg viewBox="0 0 140 222" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Felülnézeti ábra: ide álljon">' +
       '<rect x="14" y="6" width="112" height="210" rx="34" fill="none" stroke="#c9ccd2" stroke-width="1.4" stroke-dasharray="4 4"/>' +
@@ -888,6 +893,11 @@ html,body{overflow-x:clip}
     $("hoSvg").innerHTML = svg(s.key);
     $("hoStepK").textContent = (cur + 1) + ". / " + n + (s.req ? "" : " · nem kötelező");
     $("hoStepT").textContent = s.label; $("hoStepH").textContent = s.hint;
+    var nb = $("hoStepN"); nb.textContent = ""; if (s.need) { var b = document.createElement("b"); b.textContent = "Ennek kell látszania: "; nb.appendChild(b); nb.appendChild(document.createTextNode(s.need)); } show("hoStepN", !!s.need);
+    // mintakép: /atadas/minta/<kulcs>.jpg – amíg nincs feltöltve, helykitöltő látszik
+    var mi = $("hoMintaImg"), mph = $("hoMintaPh"); show("hoMinta", true);
+    mi.hidden = true; mph.hidden = false; mi.onload = function(){ mi.hidden = false; mph.hidden = true; }; mi.onerror = function(){ mi.hidden = true; mph.hidden = false; };
+    mi.src = "/atadas/minta/" + s.key + ".jpg";
     var ref = J.refs && J.refs[s.key], imgs = "";
     if (ref) imgs += '<figure><img alt="" src="'+ref+'"><figcaption>Átadáskor</figcaption></figure>';
     if (p && p.small) imgs += '<figure><img alt="" src="'+p.small+'"><figcaption>'+(p.state==="up"?"Feltöltés…":p.state==="er"?"Nem töltődött fel":"Most ✓")+'</figcaption></figure>';
